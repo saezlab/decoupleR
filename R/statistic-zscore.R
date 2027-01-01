@@ -1,13 +1,13 @@
 #' z-score
 #'
 #' @description
-#' Calculates regulatory activities using a z-score as descibed in KSEA or RoKAI.
+#' Calculates regulatory activities using a z-score as described in KSEA or RoKAI.
 #'
 #' @details
 #' The z-score calculates the mean of the molecular features of the known targets
-#' for each regulator and adjusts it for the number of identified targets for the 
+#' for each regulator and adjusts it for the number of identified targets for the
 #' regulator, the standard deviation of all molecular features (RoKAI), as well as
-#' the mean of all moleculare features (KSEA). 
+#' the mean of all moleculare features (KSEA).
 #'
 #' @inheritParams .decoupler_mat_format
 #' @inheritParams .decoupler_network_format
@@ -51,14 +51,14 @@ run_zscore <- function(mat,
                     minsize = 5L,
                     flavor = "RoKAI"
 ) {
-  
+
   # NSE vs. R CMD check workaround
   condition <- likelihood <- mor <- p_value <- score <-
     source <- statistic <- target <- NULL
-  
+
   # Check for NAs/Infs in mat
   mat %<>% check_nas_infs
-  
+
   network %>%
     # Convert to standard tibble: source-target-mor.
     rename_net(
@@ -73,12 +73,12 @@ run_zscore <- function(mat,
     # Model evaluation ----------------------------------------------------
   {.zscore_analysis(.$mat, .$mor_mat, flavor)} %>%
     ungroup()
-  
+
 }
 
 #' Wrapper to execute run_zscore() logic on preprocessed data
 #'
-#' Calculate a z-score from the molecular features of its targets and 
+#' Calculate a z-score from the molecular features of its targets and
 #' normalise it by the background molecular features.
 #'
 #' @inheritParams run_zscore
@@ -106,22 +106,22 @@ run_zscore <- function(mat,
       data.frame() %>%
       drop_na() %>%
       rownames_to_column("target")
-    
+
     # Perform inner join and filter NA rows
     KSdata <- full_join(net, mat_c, by = "target") %>%
       drop_na() %>%
       rename("stat" = colnames(.)[4])
-    
+
     # Calculate value based on mor and stat
     KSdata <- KSdata %>%
       mutate(value = mor * stat)
-    
+
     # Aggregate mean values for each source
     Mean.FC <- KSdata %>%
       group_by(source) %>%
       summarise(mS = mean(value), m = n()) %>%
       arrange(source)
-    
+
     # Calculate Enrichment and z-score
     mean_value <- mean(mat_c[, 2], na.rm = TRUE)
     if (flavor == "RoKAI") {
@@ -133,7 +133,7 @@ run_zscore <- function(mat,
         z.score = ((mS - mean_value) * sqrt(m)) / sd(mat_c[, 2], na.rm = TRUE),
         p.value = pnorm(-abs(z.score))
       )
-    
+
     # Prepare and return result as tibble
     tibble(
       statistic = "z_score",
@@ -146,7 +146,6 @@ run_zscore <- function(mat,
   # Arrange scores according to the order of sources in mor_mat
   scores <- scores %>%
     arrange(match(source, colnames(mor_mat)))
-  
+
   return(scores)
 }
-

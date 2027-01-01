@@ -3,8 +3,8 @@ title: "Pathway activity inference in bulk RNA-seq"
 author:
   - name: Pau Badia-i-Mompel
     affiliation:
-    - Heidelberg Universiy
-output: 
+    - Heidelberg University
+output:
   BiocStyle::html_document:
     self_contained: true
     toc: true
@@ -24,17 +24,17 @@ knitr::opts_chunk$set(
     comment = "#>"
 )
 ```
- 
+
 Bulk RNA-seq yield many molecular readouts that are hard to interpret by
 themselves. One way of summarizing this information is by inferring pathway
 activities from prior knowledge.
 
 In this notebook we showcase how to use `decoupleR` for pathway activity
 inference with a bulk RNA-seq data-set where the transcription factor FOXA2 was
-knocked out in pancreatic cancer cell lines. 
+knocked out in pancreatic cancer cell lines.
 
 The data consists of 3 Wild Type (WT) samples and 3 Knock Outs (KO). They are
-freely available in 
+freely available in
 [GEO](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE119931).
 
 # Loading packages
@@ -75,9 +75,9 @@ log-transformed counts:
 ```{r "counts"}
 # Remove NAs and set row names
 counts <- data$counts %>%
-          dplyr::mutate_if(~ any(is.na(.x)), 
-                           ~ dplyr::if_else(is.na(.x), 0, .x)) %>% 
-          tibble::column_to_rownames(var = "gene") %>% 
+          dplyr::mutate_if(~ any(is.na(.x)),
+                           ~ dplyr::if_else(is.na(.x), 0, .x)) %>%
+          tibble::column_to_rownames(var = "gene") %>%
           as.matrix()
 
 head(counts)
@@ -95,8 +95,8 @@ obtained t-value from the contrast:
 ```{r "deg"}
 # Extract t-values per gene
 deg <- data$limma_ttop %>%
-       dplyr::select(ID, t) %>% 
-       dplyr::filter(!is.na(t)) %>% 
+       dplyr::select(ID, t) %>%
+       dplyr::filter(!is.na(t)) %>%
        tibble::column_to_rownames(var = "ID") %>%
        as.matrix()
 
@@ -126,7 +126,7 @@ For this example we will use the human weights (other organisms are available) a
 To access it we can use `decoupleR`:
 
 ```{r "progeny", message=FALSE}
-net <- decoupleR::get_progeny(organism = 'human', 
+net <- decoupleR::get_progeny(organism = 'human',
                               top = 500)
 
 net
@@ -145,23 +145,23 @@ want to use.
 
 ```{r "sample_mlm", message=FALSE}
 # Run mlm
-sample_acts <- decoupleR::run_mlm(mat = counts, 
-                                  net = net, 
-                                  .source = 'source', 
+sample_acts <- decoupleR::run_mlm(mat = counts,
+                                  net = net,
+                                  .source = 'source',
                                   .target = 'target',
-                                  .mor = 'weight', 
+                                  .mor = 'weight',
                                   minsize = 5)
 sample_acts
 ```
 
 # Visualization
 
-From the obtained results we 
+From the obtained results we
 will observe the obtained activities per sample in a heat-map:
 ```{r "heatmap"}
 # Transform to wide matrix
 sample_acts_mat <- sample_acts %>%
-                   tidyr::pivot_wider(id_cols = 'condition', 
+                   tidyr::pivot_wider(id_cols = 'condition',
                                       names_from = 'source',
                                       values_from = 'score') %>%
                    tibble::column_to_rownames('condition') %>%
@@ -192,11 +192,11 @@ We can also infer pathway activities from the t-values of the DEGs between KO
 and WT:
 ```{r "contrast_mlm", message=FALSE}
 # Run mlm
-contrast_acts <- decoupleR::run_mlm(mat  =deg, 
-                                    net = net, 
-                                    .source = 'source', 
+contrast_acts <- decoupleR::run_mlm(mat  =deg,
+                                    net = net,
+                                    .source = 'source',
                                     .target = 'target',
-                                    .mor = 'weight', 
+                                    .mor = 'weight',
                                     minsize = 5)
 
 contrast_acts
@@ -209,25 +209,25 @@ in activity between KO and WT:
 # Plot
 colors <- rev(RColorBrewer::brewer.pal(n = 11, name = "RdBu")[c(2, 10)])
 
-p <- ggplot2::ggplot(data = contrast_acts, 
-                     mapping = ggplot2::aes(x = stats::reorder(source, score), 
-                                            y = score)) + 
+p <- ggplot2::ggplot(data = contrast_acts,
+                     mapping = ggplot2::aes(x = stats::reorder(source, score),
+                                            y = score)) +
      ggplot2::geom_bar(mapping = ggplot2::aes(fill = score),
                        color = "black",
                        stat = "identity") +
-     ggplot2::scale_fill_gradient2(low = colors[1], 
-                                   mid = "whitesmoke", 
-                                   high = colors[2], 
-                                   midpoint = 0) + 
+     ggplot2::scale_fill_gradient2(low = colors[1],
+                                   mid = "whitesmoke",
+                                   high = colors[2],
+                                   midpoint = 0) +
      ggplot2::theme_minimal() +
      ggplot2::theme(axis.title = element_text(face = "bold", size = 12),
-              axis.text.x = ggplot2::element_text(angle = 45, 
-                                                  hjust = 1, 
-                                                  size = 10, 
+              axis.text.x = ggplot2::element_text(angle = 45,
+                                                  hjust = 1,
+                                                  size = 10,
                                                   face = "bold"),
-              axis.text.y = ggplot2::element_text(size = 10, 
+              axis.text.y = ggplot2::element_text(size = 10,
                                                   face = "bold"),
-              panel.grid.major = element_blank(), 
+              panel.grid.major = element_blank(),
               panel.grid.minor = element_blank()) +
      ggplot2::xlab("Pathways")
 
@@ -238,7 +238,7 @@ The pathway p53 and Trail are deactivated in KO when
 compared to WT, while MAPKK and JAK-STAT and seem to be activated.
 
 We can further visualize the most responsive genes in each pathway along their
-t-values to interpret the results. For example, let's see the genes that are 
+t-values to interpret the results. For example, let's see the genes that are
 belong to the MAPK pathway:
 ```{r "targets"}
 pathway <- 'MAPK'
@@ -246,7 +246,7 @@ pathway <- 'MAPK'
 df <- net %>%
       dplyr::filter(source == pathway) %>%
       dplyr::arrange(target) %>%
-      dplyr::mutate(ID = target, 
+      dplyr::mutate(ID = target,
                     color = "3") %>%
       tibble::column_to_rownames('target')
 
@@ -264,15 +264,15 @@ df <- df %>%
 
 colors <- rev(RColorBrewer::brewer.pal(n = 11, name = "RdBu")[c(2, 10)])
 
-p <- ggplot2::ggplot(data = df, 
-                     mapping = ggplot2::aes(x = weight, 
-                                            y = t_value, 
-                                            color = color)) + 
-     ggplot2::geom_point(size = 2.5, 
-                         color = "black") + 
+p <- ggplot2::ggplot(data = df,
+                     mapping = ggplot2::aes(x = weight,
+                                            y = t_value,
+                                            color = color)) +
+     ggplot2::geom_point(size = 2.5,
+                         color = "black") +
      ggplot2::geom_point(size = 1.5) +
      ggplot2::scale_colour_manual(values = c(colors[2], colors[1], "grey")) +
-     ggrepel::geom_label_repel(mapping = ggplot2::aes(label = ID)) + 
+     ggrepel::geom_label_repel(mapping = ggplot2::aes(label = ID)) +
      ggplot2::theme_minimal() +
      ggplot2::theme(legend.position = "none") +
      ggplot2::geom_vline(xintercept = 0, linetype = 'dotted') +

@@ -44,7 +44,7 @@ methods.}
 \item{consensus_stats}{List of estimate names to use for the calculation
 of the consensus score. This is used to filter out extra estimations
 from some methods, for example wsum returns wsum, corr_wsum and norm_wsum. If
-none are provided, and also no statstics where provided, only top performer
+none are provided, and also no statistics where provided, only top performer
 methods are used (mlm, ulm and norm_wsum). Else, it will use all available
 estimates after running all methods in the statistics argument.}
 
@@ -95,18 +95,18 @@ if (FALSE) {
 }
 }
 \seealso{
-Other decoupleR statistics: 
-\code{\link{run_aucell}()},
-\code{\link{run_fgsea}()},
-\code{\link{run_gsva}()},
-\code{\link{run_mdt}()},
-\code{\link{run_mlm}()},
-\code{\link{run_ora}()},
-\code{\link{run_udt}()},
-\code{\link{run_ulm}()},
-\code{\link{run_viper}()},
-\code{\link{run_wmean}()},
-\code{\link{run_wsum}()},
-\code{\link{run_zscore}()}
+Other decoupleR statistics:
+\code{\link[=run_aucell]{run_aucell()}},
+\code{\link[=run_fgsea]{run_fgsea()}},
+\code{\link[=run_gsva]{run_gsva()}},
+\code{\link[=run_mdt]{run_mdt()}},
+\code{\link[=run_mlm]{run_mlm()}},
+\code{\link[=run_ora]{run_ora()}},
+\code{\link[=run_udt]{run_udt()}},
+\code{\link[=run_ulm]{run_ulm()}},
+\code{\link[=run_viper]{run_viper()}},
+\code{\link[=run_wmean]{run_wmean()}},
+\code{\link[=run_wsum]{run_wsum()}},
+\code{\link[=run_zscore]{run_zscore()}}
 }
 \concept{decoupleR statistics}

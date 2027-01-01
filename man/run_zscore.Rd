@@ -37,10 +37,10 @@ in \code{network} \code{.target} column.}
 \item{sparse}{Deprecated parameter.}
 
 \item{center}{Logical value indicating if \code{mat} must be centered by
-\code{\link[base:colSums]{base::rowMeans()}}.}
+\code{\link[base:rowMeans]{base::rowMeans()}}.}
 
 \item{na.rm}{Should missing values (including NaN) be omitted from the
-calculations of \code{\link[base:colSums]{base::rowMeans()}}?}
+calculations of \code{\link[base:rowMeans]{base::rowMeans()}}?}
 
 \item{minsize}{Integer indicating the minimum number of targets per source.}
 
@@ -58,7 +58,7 @@ across the samples. Resulting tibble contains the following columns:
 }
 }
 \description{
-Calculates regulatory activities using a z-score as descibed in KSEA or RoKAI.
+Calculates regulatory activities using a z-score as described in KSEA or RoKAI.
 }
 \details{
 The z-score calculates the mean of the molecular features of the known targets
@@ -75,18 +75,18 @@ net <- readRDS(file.path(inputs_dir, "net.rds"))
 run_zscore(mat, net, minsize=0)
 }
 \seealso{
-Other decoupleR statistics: 
-\code{\link{decouple}()},
-\code{\link{run_aucell}()},
-\code{\link{run_fgsea}()},
-\code{\link{run_gsva}()},
-\code{\link{run_mdt}()},
-\code{\link{run_mlm}()},
-\code{\link{run_ora}()},
-\code{\link{run_udt}()},
-\code{\link{run_ulm}()},
-\code{\link{run_viper}()},
-\code{\link{run_wmean}()},
-\code{\link{run_wsum}()}
+Other decoupleR statistics:
+\code{\link[=decouple]{decouple()}},
+\code{\link[=run_aucell]{run_aucell()}},
+\code{\link[=run_fgsea]{run_fgsea()}},
+\code{\link[=run_gsva]{run_gsva()}},
+\code{\link[=run_mdt]{run_mdt()}},
+\code{\link[=run_mlm]{run_mlm()}},
+\code{\link[=run_ora]{run_ora()}},
+\code{\link[=run_udt]{run_udt()}},
+\code{\link[=run_ulm]{run_ulm()}},
+\code{\link[=run_viper]{run_viper()}},
+\code{\link[=run_wmean]{run_wmean()}},
+\code{\link[=run_wsum]{run_wsum()}}
 }
 \concept{decoupleR statistics}

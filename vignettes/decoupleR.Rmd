@@ -3,11 +3,11 @@ title: "Introduction"
 author:
   - name: Pau Badia-i-Mompel
     affiliation:
-    - Heidelberg Universiy
+    - Heidelberg University
   - name: Jesús Vélez-Santiago
     affiliation:
     - National Autonomous University of Mexico
-output: 
+output:
   BiocStyle::html_document:
     self_contained: true
     toc: true
@@ -61,12 +61,12 @@ BiocManager::install("saezlab/decoupleR")
 ```
 
 # Usage
-`r Biocpkg("decoupleR")` `r Citep(bib[["decoupleR"]])` contains different 
+`r Biocpkg("decoupleR")` `r Citep(bib[["decoupleR"]])` contains different
 statistical methods to extract biological activities from omics data using prior
 knowledge. Some of them are:
 
 * AUCell: `r Citep(bib[["AUCell"]])`
-* Fast GSEA: `r Citep(bib[["fgsea"]])` 
+* Fast GSEA: `r Citep(bib[["fgsea"]])`
 * GSVA: `r Citep(bib[["GSVA"]])`
 * viper: `r Citep(bib[["viper"]])`
 
@@ -85,11 +85,11 @@ library(pheatmap)
 ```
 
 ## Input data
-`r Biocpkg("decoupleR")` needs a matrix (`mat`) of any molecular readouts (gene 
-expression, logFC, p-values, etc.) and a `network` that relates target 
-features (genes, proteins, etc.) to "source" biological entities (pathways, 
-transcription factors, molecular processes, etc.). Some methods also require 
-the mode of regulation (MoR) for each interaction, defined as negative or 
+`r Biocpkg("decoupleR")` needs a matrix (`mat`) of any molecular readouts (gene
+expression, logFC, p-values, etc.) and a `network` that relates target
+features (genes, proteins, etc.) to "source" biological entities (pathways,
+transcription factors, molecular processes, etc.). Some methods also require
+the mode of regulation (MoR) for each interaction, defined as negative or
 positive weights.
 
 To get an example data-set, run:
@@ -104,7 +104,7 @@ network <- data$network
 network
 ```
 
-This example consists of two small populations of samples (S, cols) with 
+This example consists of two small populations of samples (S, cols) with
 different gene expression patterns (G, rows):
 
 ```{r show_matrix, message=TRUE}
@@ -124,61 +124,61 @@ pheatmap::pheatmap(mat = mat,
                    treeheight_col = 0)
 ```
 
-Here we can see that some genes seem to be more expressed in one group of 
-samples than in the other and vice-versa. Ideally, we would like to capture 
-these differences in gene programs into interpretable biological entities. 
-In this example we will do it by summarizing gene expression into transcription 
+Here we can see that some genes seem to be more expressed in one group of
+samples than in the other and vice-versa. Ideally, we would like to capture
+these differences in gene programs into interpretable biological entities.
+In this example we will do it by summarizing gene expression into transcription
 factor activities.
 
-The toy data also contains a simple net consisting of 3 transcription factors 
+The toy data also contains a simple net consisting of 3 transcription factors
 (Ts) with specific regulation to target genes (either positive or negative).
 This network can be visualized like a graph. Green edges are positive regulation
 (activation), red edges are negative regulation (inactivation):
 
 <img src="https://github.com/saezlab/decoupleR/blob/master/inst/figures/net_plot.png?raw=1" align="center" width="600">
 
-According to this network, the first population of samples should show high 
+According to this network, the first population of samples should show high
 activity for T1 and T3, while the second one only for T2.
 
 ## Methods
-`r Biocpkg("decoupleR")` contains several methods. To check how many are 
+`r Biocpkg("decoupleR")` contains several methods. To check how many are
 available, run:
 ```{r usage-show_methods, message=TRUE}
 decoupleR::show_methods()
 ```
-Each method models biological activities in a different manner, sometimes 
-returning more than one estimate or providing significance of the estimation. 
+Each method models biological activities in a different manner, sometimes
+returning more than one estimate or providing significance of the estimation.
 To know what each method returns, please check their documentation like this
 `?run_mlm`.
 
 To have a unified framework, methods have these shared arguments:
 
 * `mat` : input matrix of molecular readouts.
-* `network` : input prior knowledge information relating molecular features to 
+* `network` : input prior knowledge information relating molecular features to
 biological entities.
 * `.source`,`.target` and `.mor` : column names where to extract the information
-from `network`. 
+from `network`.
     * `.source` refers to the biological entities.
     * `.target` refers to the molecular features.
-    * `.mor` refers to the "strength" of the interaction (if available, else 1s 
-    will be used). Only available for methods that can model interaction weights. 
-* `minsize` : Minimum of target features per biological entity (5 by default). 
+    * `.mor` refers to the "strength" of the interaction (if available, else 1s
+    will be used). Only available for methods that can model interaction weights.
+* `minsize` : Minimum of target features per biological entity (5 by default).
 If less, sources are removed. This filtering prevents obtaining noisy activities
 from biological entities with very few matching target features in `matrix`. For
-this example data-set we will have to keep it to 0 though. 
+this example data-set we will have to keep it to 0 though.
 
 ## Running methods
 
 ### Individual methods
 
-As an example, let’s first run the Gene Set Enrichment Analysis method (`gsea`), 
+As an example, let’s first run the Gene Set Enrichment Analysis method (`gsea`),
 one of the most well-known statistics:
 ```{r usage-fgsea, message=TRUE}
-res_gsea <- decoupleR::run_fgsea(mat = mat, 
-                                 network = network, 
-                                 .source = 'source', 
-                                 .target = 'target', 
-                                 nproc = 1, 
+res_gsea <- decoupleR::run_fgsea(mat = mat,
+                                 network = network,
+                                 .source = 'source',
+                                 .target = 'target',
+                                 nproc = 1,
                                  minsize = 0)
 
 res_gsea
@@ -192,24 +192,24 @@ Methods return a result data-frame containing:
 * `score`: inferred biological activity.
 * `p_value`: if available, significance of the inferred activity.
 
-In the case of `gsea`, it returns a simple estimate of activities (`fgsea`), 
+In the case of `gsea`, it returns a simple estimate of activities (`fgsea`),
 a normalized estimate (`norm_fgsea`) and p-values after doing permutations.
 
-Other methods can return different things, for example Univariate Linear Model 
+Other methods can return different things, for example Univariate Linear Model
 (`ulm`):
 ```{r usage-ulm, message=TRUE}
-res_ulm <- decoupleR::run_ulm(mat = mat, 
-                              network = network, 
-                              .source = 'source', 
-                              .target = 'target', 
-                              .mor = 'mor', 
+res_ulm <- decoupleR::run_ulm(mat = mat,
+                              network = network,
+                              .source = 'source',
+                              .target = 'target',
+                              .mor = 'mor',
                               minsize = 0)
 
 res_ulm
 ```
 
-In this case, `ulm` returns just an estimate (`ulm`) and its associated p-values. 
-Each method can return different statistics, we recommend to check their 
+In this case, `ulm` returns just an estimate (`ulm`) and its associated p-values.
+Each method can return different statistics, we recommend to check their
 documentation to know more about them.
 
 Let us plot the obtained results, first for `gsea`:
@@ -217,8 +217,8 @@ Let us plot the obtained results, first for `gsea`:
 # Transform to matrix
 mat_gsea <- res_gsea %>%
             dplyr::filter(statistic == 'fgsea') %>%
-            decoupleR::pivot_wider_profile(id_cols = source, 
-                                           names_from = condition, 
+            decoupleR::pivot_wider_profile(id_cols = source,
+                                           names_from = condition,
                                            values_from = score) %>%
             as.matrix()
 
@@ -239,21 +239,21 @@ pheatmap::pheatmap(mat = mat_gsea,
 ```
 
 We can observe that for transcription factors T1 and T2, the obtained activities
-correctly distinguish the two sample populations. T3, on the other hand, should 
-be down for the second population of samples since it is a repressor. 
-This mislabeling of activities happens because `gsea` cannot model weights when 
-inferring biological activities. 
+correctly distinguish the two sample populations. T3, on the other hand, should
+be down for the second population of samples since it is a repressor.
+This mislabeling of activities happens because `gsea` cannot model weights when
+inferring biological activities.
 
-When weights are available in the prior knowledge, we definitely recommend using 
-any of the methods that take them into account to get better estimates, 
+When weights are available in the prior knowledge, we definitely recommend using
+any of the methods that take them into account to get better estimates,
 one example is `ulm`:
 
 ```{r res_ulm, message=TRUE}
 # Transform to matrix
 mat_ulm <- res_ulm %>%
            dplyr::filter(statistic=='ulm') %>%
-           decoupleR::pivot_wider_profile(id_cols = source, 
-                                          names_from = condition, 
+           decoupleR::pivot_wider_profile(id_cols = source,
+                                          names_from = condition,
                                           values_from = score) %>%
            as.matrix()
 
@@ -278,18 +278,18 @@ assigns T3 as inactive in the second population of samples.
 
 ### Multiple methods
 
-`r Biocpkg("decoupleR")` also allows to run multiple methods at the same time. 
-Moreover, it computes a consensus score based on the obtained activities across 
+`r Biocpkg("decoupleR")` also allows to run multiple methods at the same time.
+Moreover, it computes a consensus score based on the obtained activities across
 methods, called `consensus`.
 
 By default, `deocuple` runs only the top performer methods in our benchmark (`mlm`,
-`ulm` and `wsum`), and estimates a consensus score across them. Specific 
-arguments to specific methods can be passed using the variable `args`. For more 
+`ulm` and `wsum`), and estimates a consensus score across them. Specific
+arguments to specific methods can be passed using the variable `args`. For more
 information check `?decouple`.
 ```{r usage-decouple, message=TRUE}
-res_decouple <- decoupleR::decouple(mat, 
-                                    network, 
-                                    .source ='source', 
+res_decouple <- decoupleR::decouple(mat,
+                                    network,
+                                    .source ='source',
                                     .target ='target',
                                     minsize = 0)
 
@@ -301,8 +301,8 @@ Let us see the result for the consensus score in the previous `decouple` run:
 # Transform to matrix
 mat_consensus <- res_decouple %>%
                  dplyr::filter(statistic == 'consensus') %>%
-                 decoupleR::pivot_wider_profile(id_cols = source, 
-                                                names_from = condition, 
+                 decoupleR::pivot_wider_profile(id_cols = source,
+                                                names_from = condition,
                                                 values_from = score) %>%
                  as.matrix()
 # Color scale

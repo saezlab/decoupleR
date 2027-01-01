@@ -5,7 +5,7 @@
 #'
 #' @inheritParams .decoupler_mat_format
 #' @inheritParams .decoupler_network_format
-#' @param statistics Statistical methods to be run sequentially. If none are 
+#' @param statistics Statistical methods to be run sequentially. If none are
 #' provided, only top performer methods are run (mlm, ulm and wsum).
 #' @param args A list of argument-lists the same length as `statistics`
 #'  (or length 1). The default argument, list(NULL), will be recycled to the
@@ -13,12 +13,12 @@
 #'   (apart from `mat`, `network`, `.source` and, `.target`).
 #' @param consensus_score Boolean whether to run a consensus score between
 #' methods.
-#' @param consensus_stats List of estimate names to use for the calculation 
-#' of the consensus score. This is used to filter out extra estimations 
+#' @param consensus_stats List of estimate names to use for the calculation
+#' of the consensus score. This is used to filter out extra estimations
 #' from some methods, for example wsum returns wsum, corr_wsum and norm_wsum. If
-#'  none are provided, and also no statstics where provided, only top performer 
-#'  methods are used (mlm, ulm and norm_wsum). Else, it will use all available 
-#'  estimates after running all methods in the statistics argument. 
+#'  none are provided, and also no statistics where provided, only top performer
+#'  methods are used (mlm, ulm and norm_wsum). Else, it will use all available
+#'  estimates after running all methods in the statistics argument.
 #' @param include_time Should the time per statistic evaluated be informed?
 #' @param minsize Integer indicating the minimum number of targets per source.
 #' @param show_toy_call The call of each statistic must be informed?
@@ -134,13 +134,13 @@ decouple <- function(mat,
         mutate(run_id = as.numeric(run_id))
     if (consensus_score){
         if (!is.null(consensus_stats)) {
-            consensus <- df %>% 
+            consensus <- df %>%
                 dplyr::filter(statistic %in% consensus_stats) %>%
                 decoupleR::run_consensus(., include_time=include_time)
         } else {
             consensus <- decoupleR::run_consensus(df, include_time=include_time)
         }
-            
+
         df <- dplyr::bind_rows(df, consensus)
     }
     df

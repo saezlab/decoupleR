@@ -3,8 +3,8 @@ title: "Pathway activity inference from scRNA-seq"
 author:
   - name: Pau Badia-i-Mompel
     affiliation:
-    - Heidelberg Universiy
-output: 
+    - Heidelberg University
+output:
   BiocStyle::html_document:
     self_contained: true
     toc: true
@@ -30,8 +30,8 @@ themselves. One way of summarizing this information is by inferring pathway
 activities from prior knowledge.
 
 In this notebook we showcase how to use `decoupleR` for pathway activity
-inference with a down-sampled PBMCs 10X data-set. The data consists of 160 
-PBMCs from a Healthy Donor. The original data is freely available from 10x Genomics 
+inference with a down-sampled PBMCs 10X data-set. The data consists of 160
+PBMCs from a Healthy Donor. The original data is freely available from 10x Genomics
 [here](https://cf.10xgenomics.com/samples/cell/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz)
 from this [webpage](https://support.10xgenomics.com/single-cell-gene-expression/datasets/1.1.0/pbmc3k).
 
@@ -54,7 +54,7 @@ library(pheatmap)
 ```
 
 # Loading the data-set
-Here we used a down-sampled version of the data used in the `Seurat` 
+Here we used a down-sampled version of the data used in the `Seurat`
 [vignette](https://satijalab.org/seurat/articles/pbmc3k_tutorial.html).
 We can open the data like this:
 ```{r "load data"}
@@ -64,10 +64,10 @@ data <- readRDS(file.path(inputs_dir, "sc_data.rds"))
 
 We can observe that we have different cell types:
 ```{r "umap", message = FALSE, warning = FALSE}
-p <- Seurat::DimPlot(data, 
-                     reduction = "umap", 
-                     label = TRUE, 
-                     pt.size = 0.5) + 
+p <- Seurat::DimPlot(data,
+                     reduction = "umap",
+                     label = TRUE,
+                     pt.size = 0.5) +
      Seurat::NoLegend()
 p
 ```
@@ -115,11 +115,11 @@ want to use.
 mat <- as.matrix(data@assays$RNA@data)
 
 # Run mlm
-acts <- decoupleR::run_mlm(mat = mat, 
-                           net = net, 
-                           .source = 'source', 
+acts <- decoupleR::run_mlm(mat = mat,
+                           net = net,
+                           .source = 'source',
                            .target = 'target',
-                           .mor = 'weight', 
+                           .mor = 'weight',
                            minsize = 5)
 acts
 ```
@@ -130,7 +130,7 @@ them in our object as a new assay called `pathwaysmlm`:
 ```{r "new_assay", message=FALSE}
 # Extract mlm and store it in pathwaysmlm in data
 data[['pathwaysmlm']] <- acts %>%
-                         tidyr::pivot_wider(id_cols = 'source', 
+                         tidyr::pivot_wider(id_cols = 'source',
                                             names_from = 'condition',
                                             values_from = 'score') %>%
                          tibble::column_to_rownames(var = 'source') %>%
@@ -148,16 +148,16 @@ This new assay can be used to plot activities. Here we visualize the Trail
 pathway, associated with apoptosis, which seems that in B and NK cells is more
 active.
 ```{r "projected_acts", message = FALSE, warning = FALSE, fig.width = 8, fig.height = 4}
-p1 <- Seurat::DimPlot(data, 
-                      reduction = "umap", 
-                      label = TRUE, 
-                      pt.size = 0.5) + 
-      Seurat::NoLegend() + 
+p1 <- Seurat::DimPlot(data,
+                      reduction = "umap",
+                      label = TRUE,
+                      pt.size = 0.5) +
+      Seurat::NoLegend() +
       ggplot2::ggtitle('Cell types')
 
 colors <- rev(RColorBrewer::brewer.pal(n = 11, name = "RdBu")[c(2, 10)])
 
-p2 <- Seurat::FeaturePlot(data, features = c("Trail")) + 
+p2 <- Seurat::FeaturePlot(data, features = c("Trail")) +
       ggplot2::scale_colour_gradient2(low = colors[1], mid = 'white', high = colors[2]) +
       ggplot2::ggtitle('Trail activity')
 
@@ -172,15 +172,15 @@ We can also see what is the mean activity per group across pathways:
 df <- t(as.matrix(data@assays$pathwaysmlm@data)) %>%
       as.data.frame() %>%
       dplyr::mutate(cluster = Seurat::Idents(data)) %>%
-      tidyr::pivot_longer(cols = -cluster, 
-                          names_to = "source", 
+      tidyr::pivot_longer(cols = -cluster,
+                          names_to = "source",
                           values_to = "score") %>%
       dplyr::group_by(cluster, source) %>%
       dplyr::summarise(mean = mean(score))
 
 # Transform to wide matrix
 top_acts_mat <- df %>%
-                tidyr::pivot_wider(id_cols = 'cluster', 
+                tidyr::pivot_wider(id_cols = 'cluster',
                                    names_from = 'source',
                                    values_from = 'mean') %>%
                 tibble::column_to_rownames(var = 'cluster') %>%
@@ -201,7 +201,7 @@ pheatmap::pheatmap(mat = top_acts_mat,
                    cellwidth = 20,
                    cellheight = 20,
                    treeheight_row = 20,
-                   treeheight_col = 20) 
+                   treeheight_col = 20)
 ```
 
 In this specific example, we can observe that Trail is more active in B and NK

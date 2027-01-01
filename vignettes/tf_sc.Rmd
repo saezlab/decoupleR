@@ -3,8 +3,8 @@ title: "Transcription factor activity inference from scRNA-seq"
 author:
   - name: Pau Badia-i-Mompel
     affiliation:
-    - Heidelberg Universiy
-output: 
+    - Heidelberg University
+output:
   BiocStyle::html_document:
     self_contained: true
     toc: true
@@ -30,8 +30,8 @@ themselves. One way of summarizing this information is by inferring
 transcription factor (TF) activities from prior knowledge.
 
 In this notebook we showcase how to use `decoupleR` for transcription factor activity
-inference with a down-sampled PBMCs 10X data-set. The data consists of 160 
-PBMCs from a Healthy Donor. The original data is freely available from 10x Genomics 
+inference with a down-sampled PBMCs 10X data-set. The data consists of 160
+PBMCs from a Healthy Donor. The original data is freely available from 10x Genomics
 [here](https://cf.10xgenomics.com/samples/cell/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz)
 from this [webpage](https://support.10xgenomics.com/single-cell-gene-expression/datasets/1.1.0/pbmc3k).
 
@@ -54,7 +54,7 @@ library(pheatmap)
 ```
 
 # Loading the data-set
-Here we used a down-sampled version of the data used in the `Seurat` 
+Here we used a down-sampled version of the data used in the `Seurat`
 [vignette](https://satijalab.org/seurat/articles/pbmc3k_tutorial.html).
 We can open the data like this:
 ```{r "load data"}
@@ -64,10 +64,10 @@ data <- readRDS(file.path(inputs_dir, "sc_data.rds"))
 
 We can observe that we have different cell types:
 ```{r "umap", message = FALSE, warning = FALSE}
-p <- Seurat::DimPlot(data, 
-                     reduction = "umap", 
-                     label = TRUE, 
-                     pt.size = 0.5) + 
+p <- Seurat::DimPlot(data,
+                     reduction = "umap",
+                     label = TRUE,
+                     pt.size = 0.5) +
      Seurat::NoLegend()
 
 p
@@ -89,7 +89,7 @@ available). We can use `decoupleR` to retrieve it from `OmniPath`. The argument
 recommend to keep complexes together.
 
 ```{r "collectri"}
-net <- decoupleR::get_collectri(organism = 'human', 
+net <- decoupleR::get_collectri(organism = 'human',
                                 split_complexes = FALSE)
 
 net
@@ -111,11 +111,11 @@ want to use.
 mat <- as.matrix(data@assays$RNA@data)
 
 # Run ulm
-acts <- decoupleR::run_ulm(mat = mat, 
-                           net = net, 
-                           .source = 'source', 
+acts <- decoupleR::run_ulm(mat = mat,
+                           net = net,
+                           .source = 'source',
                            .target = 'target',
-                           .mor='mor', 
+                           .mor='mor',
                            minsize = 5)
 
 acts
@@ -128,7 +128,7 @@ them in our object as a new assay called `tfsulm`:
 ```{r "new_assay", message=FALSE}
 # Extract ulm and store it in tfsulm in pbmc
 data[['tfsulm']] <- acts %>%
-                    tidyr::pivot_wider(id_cols = 'source', 
+                    tidyr::pivot_wider(id_cols = 'source',
                                        names_from = 'condition',
                                        values_from = 'score') %>%
                     tibble::column_to_rownames('source') %>%
@@ -142,32 +142,32 @@ data <- Seurat::ScaleData(data)
 data@assays$tfsulm@data <- data@assays$tfsulm@scale.data
 ```
 
-This new assay can be used to plot activities. Here we observe the activity 
-inferred for PAX5 across cells, which it is particulary active in B cells. 
-Interestingly, PAX5 is a known TF crucial for B cell identity and function. 
-The inference of activities from “foot-prints” of target genes is more 
-informative than just looking at the molecular readouts of a given TF, as an 
-example here is the gene expression of PAX5, which is not very informative by 
+This new assay can be used to plot activities. Here we observe the activity
+inferred for PAX5 across cells, which it is particularly active in B cells.
+Interestingly, PAX5 is a known TF crucial for B cell identity and function.
+The inference of activities from “foot-prints” of target genes is more
+informative than just looking at the molecular readouts of a given TF, as an
+example here is the gene expression of PAX5, which is not very informative by
 itself:
 ```{r "projected_acts", message = FALSE, warning = FALSE, fig.width = 12, fig.height = 4}
-p1 <- Seurat::DimPlot(data, 
-                      reduction = "umap", 
-                      label = TRUE, 
-                      pt.size = 0.5) + 
-      Seurat::NoLegend() + 
+p1 <- Seurat::DimPlot(data,
+                      reduction = "umap",
+                      label = TRUE,
+                      pt.size = 0.5) +
+      Seurat::NoLegend() +
       ggplot2::ggtitle('Cell types')
 
 
 colors <- rev(RColorBrewer::brewer.pal(n = 11, name = "RdBu")[c(2, 10)])
 
-p2 <- Seurat::FeaturePlot(data, features = c("PAX5")) + 
+p2 <- Seurat::FeaturePlot(data, features = c("PAX5")) +
       ggplot2::scale_colour_gradient2(low = colors[1], mid = 'white', high = colors[2]) +
       ggplot2::ggtitle('PAX5 activity')
 
 
 DefaultAssay(object = data) <- "RNA"
-p3 <- Seurat::FeaturePlot(data, 
-                          features = c("PAX5")) + 
+p3 <- Seurat::FeaturePlot(data,
+                          features = c("PAX5")) +
       ggplot2::ggtitle('PAX5 expression')
 
 Seurat::DefaultAssay(data) <- "tfsulm"
@@ -186,8 +186,8 @@ n_tfs <- 25
 df <- t(as.matrix(data@assays$tfsulm@data)) %>%
       as.data.frame() %>%
       dplyr::mutate(cluster = Seurat::Idents(data)) %>%
-      tidyr::pivot_longer(cols = -cluster, 
-                          names_to = "source", 
+      tidyr::pivot_longer(cols = -cluster,
+                          names_to = "source",
                           values_to = "score") %>%
       dplyr::group_by(cluster, source) %>%
       dplyr::summarise(mean = mean(score))
@@ -203,7 +203,7 @@ tfs <- df %>%
 # Subset long data frame to top tfs and transform to wide matrix
 top_acts_mat <- df %>%
                 dplyr::filter(source %in% tfs) %>%
-                tidyr::pivot_wider(id_cols = 'cluster', 
+                tidyr::pivot_wider(id_cols = 'cluster',
                                    names_from = 'source',
                                    values_from = 'mean') %>%
                 tibble::column_to_rownames('cluster') %>%
@@ -224,7 +224,7 @@ pheatmap::pheatmap(mat = top_acts_mat,
                    cellwidth = 15,
                    cellheight = 15,
                    treeheight_row = 20,
-                   treeheight_col = 20) 
+                   treeheight_col = 20)
 ```
 
 Here we can observe other known marker TFs appearing, EBF1 for B cells

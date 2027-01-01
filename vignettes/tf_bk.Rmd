@@ -3,8 +3,8 @@ title: "Transcription factor activity inference in bulk RNA-seq"
 author:
   - name: Pau Badia-i-Mompel
     affiliation:
-    - Heidelberg Universiy
-output: 
+    - Heidelberg University
+output:
   BiocStyle::html_document:
     self_contained: true
     toc: true
@@ -24,17 +24,17 @@ knitr::opts_chunk$set(
     comment = "#>"
 )
 ```
- 
+
 Bulk RNA-seq yield many molecular readouts that are hard to interpret by
 themselves. One way of summarizing this information is by inferring
 transcription factor (TF) activities from prior knowledge.
 
 In this notebook we showcase how to use `decoupleR` for transcription factor activity
 inference with a bulk RNA-seq data-set where the transcription factor FOXA2 was
-knocked out in pancreatic cancer cell lines. 
+knocked out in pancreatic cancer cell lines.
 
 The data consists of 3 Wild Type (WT) samples and 3 Knock Outs (KO). They are
-freely available in 
+freely available in
 [GEO](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE119931).
 
 # Loading packages
@@ -75,9 +75,9 @@ log-transformed counts:
 ```{r "counts"}
 # Remove NAs and set row names
 counts <- data$counts %>%
-          dplyr::mutate_if(~ any(is.na(.x)), 
-                           ~ dplyr::if_else(is.na(.x), 0, .x)) %>% 
-          tibble::column_to_rownames(var = "gene") %>% 
+          dplyr::mutate_if(~ any(is.na(.x)),
+                           ~ dplyr::if_else(is.na(.x), 0, .x)) %>%
+          tibble::column_to_rownames(var = "gene") %>%
           as.matrix()
 
 head(counts)
@@ -95,8 +95,8 @@ obtained t-value and p-value from the contrast:
 ```{r "deg"}
 # Extract t-values per gene
 deg <- data$limma_ttop %>%
-       dplyr::select(ID, logFC, t, P.Value) %>% 
-       dplyr::filter(!is.na(t)) %>% 
+       dplyr::select(ID, logFC, t, P.Value) %>%
+       dplyr::filter(!is.na(t)) %>%
        tibble::column_to_rownames(var = "ID") %>%
        as.matrix()
 
@@ -119,7 +119,7 @@ available). We can use `decoupleR` to retrieve it from `OmniPath`. The argument
 recommend to keep complexes together.
 
 ```{r "collectri"}
-net <- decoupleR::get_collectri(organism = 'human', 
+net <- decoupleR::get_collectri(organism = 'human',
                                 split_complexes = FALSE)
 
 net
@@ -138,11 +138,11 @@ want to use.
 
 ```{r "sample_ulm", message=FALSE}
 # Run ulm
-sample_acts <- decoupleR::run_ulm(mat = counts, 
-                                  net = net, 
-                                  .source = 'source', 
+sample_acts <- decoupleR::run_ulm(mat = counts,
+                                  net = net,
+                                  .source = 'source',
                                   .target = 'target',
-                                  .mor = 'mor', 
+                                  .mor = 'mor',
                                   minsize = 5)
 
 sample_acts
@@ -156,7 +156,7 @@ n_tfs <- 25
 
 # Transform to wide matrix
 sample_acts_mat <- sample_acts %>%
-                   tidyr::pivot_wider(id_cols = 'condition', 
+                   tidyr::pivot_wider(id_cols = 'condition',
                                       names_from = 'source',
                                       values_from = 'score') %>%
                    tibble::column_to_rownames('condition') %>%
@@ -198,11 +198,11 @@ We can also infer TF activities from the t-values of the DEGs between KO
 and WT:
 ```{r "contrast_ulm", message=FALSE}
 # Run ulm
-contrast_acts <- decoupleR::run_ulm(mat = deg[, 't', drop = FALSE], 
-                                    net = net, 
-                                    .source = 'source', 
+contrast_acts <- decoupleR::run_ulm(mat = deg[, 't', drop = FALSE],
+                                    net = net,
+                                    .source = 'source',
                                     .target = 'target',
-                                    .mor='mor', 
+                                    .mor='mor',
                                     minsize = 5)
 
 contrast_acts
@@ -232,25 +232,25 @@ f_contrast_acts <- f_contrast_acts %>%
 
 colors <- rev(RColorBrewer::brewer.pal(n = 11, name = "RdBu")[c(2, 10)])
 
-p <- ggplot2::ggplot(data = f_contrast_acts, 
-                     mapping = ggplot2::aes(x = stats::reorder(source, score), 
-                                            y = score)) + 
+p <- ggplot2::ggplot(data = f_contrast_acts,
+                     mapping = ggplot2::aes(x = stats::reorder(source, score),
+                                            y = score)) +
      ggplot2::geom_bar(mapping = ggplot2::aes(fill = score),
                        color = "black",
                        stat = "identity") +
-     ggplot2::scale_fill_gradient2(low = colors[1], 
-                                   mid = "whitesmoke", 
-                                   high = colors[2], 
-                                   midpoint = 0) + 
+     ggplot2::scale_fill_gradient2(low = colors[1],
+                                   mid = "whitesmoke",
+                                   high = colors[2],
+                                   midpoint = 0) +
      ggplot2::theme_minimal() +
      ggplot2::theme(axis.title = element_text(face = "bold", size = 12),
-              axis.text.x = ggplot2::element_text(angle = 45, 
-                                                  hjust = 1, 
-                                                  size = 10, 
+              axis.text.x = ggplot2::element_text(angle = 45,
+                                                  hjust = 1,
+                                                  size = 10,
                                                   face = "bold"),
-              axis.text.y = ggplot2::element_text(size = 10, 
+              axis.text.y = ggplot2::element_text(size = 10,
                                                   face = "bold"),
-              panel.grid.major = element_blank(), 
+              panel.grid.major = element_blank(),
               panel.grid.minor = element_blank()) +
      ggplot2::xlab("TFs")
 
@@ -261,7 +261,7 @@ The TFs GLI3 and SPDEF are deactivated in KO when
 compared to WT, while MUC and NFKB1 seem to be activated.
 
 We can further visualize the most differential target genes in each TF along their
-p-values to interpret the results. For example, let's see the genes that are 
+p-values to interpret the results. For example, let's see the genes that are
 belong to SP1:
 ```{r "targets", warning=F}
 tf <- 'SP1'
@@ -286,17 +286,17 @@ df <- df %>%
 
 colors <- rev(RColorBrewer::brewer.pal(n = 11, name = "RdBu")[c(2, 10)])
 
-p <- ggplot2::ggplot(data = df, 
-                     mapping = ggplot2::aes(x = logfc, 
-                                            y = -log10(p_value), 
+p <- ggplot2::ggplot(data = df,
+                     mapping = ggplot2::aes(x = logfc,
+                                            y = -log10(p_value),
                                             color = color,
-                                            size = abs(mor))) + 
-     ggplot2::geom_point(size = 2.5, 
-                         color = "black") + 
+                                            size = abs(mor))) +
+     ggplot2::geom_point(size = 2.5,
+                         color = "black") +
      ggplot2::geom_point(size = 1.5) +
      ggplot2::scale_colour_manual(values = c(colors[2], colors[1], "grey")) +
      ggrepel::geom_label_repel(mapping = ggplot2::aes(label = ID,
-                                                      size = 1)) + 
+                                                      size = 1)) +
      ggplot2::theme_minimal() +
      ggplot2::theme(legend.position = "none") +
      ggplot2::geom_vline(xintercept = 0, linetype = 'dotted') +
@@ -306,9 +306,9 @@ p <- ggplot2::ggplot(data = df,
 p
 ```
 
-Here blue means that the sign of multiplying the `mor` and `t-value` is negative, 
+Here blue means that the sign of multiplying the `mor` and `t-value` is negative,
 meaning that these genes are "deactivating" the TF, and red means that the sign
-is positive, meaning that these genes are "activating" the TF. 
+is positive, meaning that these genes are "activating" the TF.
 
 # Session information
 
